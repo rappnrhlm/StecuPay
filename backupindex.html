@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StecuPay - Smart Canteen Payment</title>
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Alan+Sans:wght@300..900&family=BBH+Sans+Bogle&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wdth,wght@0,75,100..900;1,75,100..900&display=swap');
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 100vh;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+
+
+        .splash-screen {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+        }
+
+        .logo-container {
+            text-align: center;
+        }
+
+        .logo-text {
+            font-size: 80px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .logo-stecu {
+            color: #0000ff;
+        }
+
+        .logo-pay {
+            color: #000;
+        }
+
+        .logo-bolt {
+            color: #ffff00;
+            font-size: 100px;
+            display: inline-block;
+            transform: rotate(-10deg);
+        }
+
+        .tagline {
+            font-size: 18px;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .tagline-stecu {
+            font-style: italic;
+        }
+
+        .tap-text {
+            margin-top: 150px;
+            font-size: 16px;
+            color: #666;
+        }
+
+      
+        
+        .product-screen {
+            background: #d5d5d5;
+            padding: 20px;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: transparent;
+            border: none;
+            font-size: 30px;
+            color: #999;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .product-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .products-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            height: fit-content;
+            padding-top: 70px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            height: 180px;
+        }
+
+        .product-card:hover {
+            transform: scale(1.05);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+        }
+
+        .product-name {
+            padding: 7px;
+            font-weight: bold;
+            color: #00008b;
+            text-align: center;
+        }
+
+        .placeholder {
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #00008b;
+            font-weight: bold;
+        }
+
+        .show-more {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #moreMenu {
+            opacity: 0;
+            transition: all 0.3s ease;
+            }
+        #moreMenu:not(.hidden) {
+        opacity: 1;
+        }
+
+      
+        
+        .cart-sidebar {
+            width: 400px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .cart-logo {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .logo-hint {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        .check-balance {
+            text-align: center;
+        }
+
+        .saldo-link {
+            color: #0000ff;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .saldo-link:hover {
+            color: #ffcc00;
+        }
+
+
+        .cart-tagline {
+            font-size: 10px;
+            color: #666;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .cart-summary {
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            align-items: center;
+        }
+
+        .discount-link {
+            color: #0000ff;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .discount-link:hover {
+            text-decoration: underline;
+        }
+
+        .total-row {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .delete-all-btn {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .checkout-btn {
+            flex: 1;
+            background: #0000ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+ 
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-btn-primary {
+            background: #0000ff;
+            color: white;
+        }
+
+        .modal-btn-secondary {
+            background: #eee;
+            color: #333;
+        }
+
+       
+        
+        .payment-method-screen {
+            background: #d5d5d5;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .payment-title {
+            font-size: 60px;
+            font-weight: bold;
+            color: #0000ff;
+            font-style: italic;
+            margin-bottom: 60px;
+        }
+
+        .payment-options {
+            display: flex;
+            gap: 50px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .payment-option {
+            flex: 1;
+            background: white;
+            border-radius: 30px;
+            padding: 60px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+        }
+
+        .payment-option:hover {
+            transform: scale(1.05);
+        }
+
+        .payment-option.qr {
+            background: white;
+        }
+
+        .payment-method-text {
+            font-size: 48px;
+            font-style: italic;
+            margin-top: 40px;
+        }
+
+  
+        
+        .payment-detail-screen {
+            background: #d5d5d5;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: 30px;
+            padding: 80px 60px;
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: #000;
+            margin: 0 auto 30px;
+        }
+
+        .qr-text {
+            position: absolute;
+            bottom: 50px;
+            right: 80px;
+            font-style: italic;
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .qr-text:hover {
+            color: #0000ff;
+        }
+
+        .done-btn {
+            background: #0000ff;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 20px 80px;
+            font-size: 20px;
+            font-family: 'Poppins';
+            cursor: pointer;
+            margin-top: 40px;
+        }
+
+        .rfid-input-group {
+            margin: 30px 0;
+        }
+
+        .rfid-label {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .rfid-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+       
+        
+        .loading-screen {
+            background: linear-gradient(135deg, #e0e0e0 0%, #f0f0f0 100%);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: #0000ff;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid #ddd;
+            border-top: 8px solid #0000ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+     
+        
+        .success-screen {
+            background: linear-gradient(135deg, #f0fff0 0%, #ffffff 100%);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .success-text {
+            font-size: 80px;
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+    
+        
+        .failed-screen {
+            background: linear-gradient(135deg, #fff0f0 0%, #ffffff 100%);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .failed-text {
+            font-size: 80px;
+            font-weight: bold;
+            color: #ff0000;
+        }
+
+        .failed-reason {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #333;
+        }
+
+        .thanks-text {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Splash Screen -->
+        <div class="screen splash-screen active" id="splash">
+            <div class="logo-container">
+                <!-- <div class="logo-text">
+                    <span class="logo-stecu">Stecu</span><span class="logo-pay">Pay</span><span class="logo-bolt">⚡</span>
+                </div>
+                <div class="tagline">
+                    a simple futuristic payment for <span class="tagline-stecu">stecu</span> smart canteen
+                </div> -->
+                <img src="Removed.LogoStecuPay.png" alt="StecuPay" style="width: 80%; height: auto;">
+            </div>
+            <div class="tap-text">tap everywhere for start</div>
+        </div>
+
+        <!-- Product Screen -->
+        <div class="screen product-screen" id="products">
+            <button class="back-button" onclick="goToSplash()">‹</button>
+            <div class="product-layout">
+                <div class="products-grid">
+                    <div class="product-card" onclick="addToCart('ayam teriyaki', 15000)">
+                        <img src="https://media.istockphoto.com/id/172433550/id/foto/ayam-teriyaki.webp?a=1&b=1&s=612x612&w=0&k=20&c=n7rr0Wos46MuGm96Aw7xlfNcEG69q2XeOfblHI5ZUts=" class="product-image" alt="Ayam Teriyaki">
+                        <div class="product-name">ayam teriyaki</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('ayam rica-rica', 15000)">
+                        <img src="https://media.istockphoto.com/id/1452880136/id/foto/ayam-rika-rika.webp?a=1&b=1&s=612x612&w=0&k=20&c=E0ZokWbYO9JGQbhU4flmANFod8CV7IGxp6ntCEO81yY=" class="product-image" alt="Ayam Rica">
+                        <div class="product-name">ayam rica-rica</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('ayam geprek', 15000)">
+                        <img src="https://akcdn.detik.net.id/visual/2021/04/19/ayam-geprek_11.jpeg?w=720&q=90" class="product-image" alt="Ayam Geprek">
+                        <div class="product-name">ayam geprek</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('ayam taliwang', 15000)">
+                        <img src="https://lh7-us.googleusercontent.com/5aiXNxKhLj4VMZyH_yskhoaS29bXRpqtYtX5w9RqDRFOYXNhpsSGyRjxwhW8ij4fRNgl80MyWzDhpZyfBu9Aw5rili-pubgmHP4A_FofVg2OsUS1LqN0bqEvh9xLzOPgobDuZ3pSxgGqPw2gpE_Q0bM" class="product-image" alt="Ayam Taliwang">
+                        <div class="product-name">ayam taliwang</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('ayam lada hitam', 15000)">
+                        <img src="https://www.finnafood.com/blog/wp-content/uploads/2023/12/23.-Resep-Ayam-Lada-Hitam-Spesial-Cocok-Jadi-Menu-Bekal-Kantor.jpg" class="product-image" alt="Ayam Lada Hitam">
+                        <div class="product-name">ayam lada hitam</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('ayam woku', 15000)">
+                        <img src="https://images.tokopedia.net/img/KRMmCm/2022/8/10/bcc68cd1-44a9-4720-b492-94d5789e7574.jpg" class="product-image" alt="Ayam Woku">
+                        <div class="product-name">ayam woku</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('es kosong', 2000)">
+                        <img src="https://res.cloudinary.com/dk0z4ums3/image/upload/v1631495901/attached_image/minum-air-es-bisa-menurunkan-berat-badan-ini-faktanya.jpg" class="product-image" alt="es kosong">
+                        <div class="product-name">es kosong</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('es jeruk', 8000)">
+                        <img src="https://cdn0-production-images-kly.akamaized.net/gtvB7Cvgh8Rs14yiFSdCRtrbHDc=/17x0:926x512/1200x675/filters:quality(75):strip_icc():format(jpeg)/kly-media-production/medias/2247300/original/097384400_1528762027-Es_jeruk-pinteest.jpg" class="product-image" alt="es jeruk">
+                        <div class="product-name">es jeruk</div>
+                    </div>
+                    <div class="product-card" onclick="addToCart('teh es manis', 5000)">
+                        <img src="https://img.lovepik.com/photo/60226/3064.jpg_wh860.jpg" class="product-image" alt="Teh Es Manis">
+                        <div class="product-name">teh es manis</div>
+                    </div>
+                    <div class="show-more" onclick="toggleMore()">show more ˅</div>
+                    <div id="moreMenu" class="hidden">Menu lain: Coming soon...</div>
+                </div>
+
+                <div class="cart-sidebar">
+                    <div class="cart-header">
+                        <div class="cart-logo">
+                            <!-- <span style="color: #0000ff;">Stecu</span><span>Pay</span><span style="color: #ffff00;">⚡</span> -->
+                            <a href="cek_saldo.php" title="Klik untuk cek saldo">
+                            <img src="LogoStecuPay.png" alt="StecuPay⚡" style="height: auto; width: 100%;">
+                            <!-- <p class="logo-hint">Klik logo untuk cek saldo 💰</p> -->
+                            </a>
+                        </div>
+                        <!-- <div class="check-balance">
+                            <a href="cek_saldo.php" class="saldo-link">💰 Cek Saldo</a>
+                        </div> -->
+                        <!-- <div class="cart-tagline">a simple futuristic payment for stecu smart canteen</div> -->
+                    </div>
+
+                    <div class="cart-items" id="cartItems"></div>
+
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span id="itemCount">0 items</span>
+                            <span id="subtotal">Subtotal: Rp. 0</span>
+                        </div>
+                        <div class="summary-row" id="discountRow" style="display: none;">
+                            <a class="discount-link" onclick="removeDiscount()">X</a>
+                            <span id="discount">Diskon: Rp. 0</span>
+                        </div>
+                        <div class="summary-row">
+                            <a class="discount-link" onclick="openDiscountModal()">Tambah Diskon</a>
+                        </div>
+                        <div class="total-row">
+                            <span>Total: <span id="total">Rp. 0</span></span>
+                        </div>
+                    </div>
+
+                    <div class="cart-actions">
+                        <button class="delete-all-btn" onclick="clearCart()">🗑️</button>
+                        <button class="checkout-btn" onclick="goToPaymentMethod()">
+                            Go to payment →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discount Modal -->
+        <div class="modal-overlay" id="discountModal">
+            <div class="modal-content">
+                <div class="modal-title">Masukkan Diskon</div>
+                <input type="text" class="modal-input" id="discountInput" placeholder="Masukkan jumlah diskon (Rp) / %">
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-secondary" onclick="closeDiscountModal()">Batal</button>
+                    <button class="modal-btn modal-btn-primary" onclick="applyDiscount()">Terapkan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Method Selection -->
+        <div class="screen payment-method-screen" id="paymentMethod">
+            <button class="back-button" onclick="goToProducts()">‹</button>
+            <div class="payment-title">Choose a metode !!!</div>
+            <div class="payment-options">
+                <div class="payment-option" onclick="selectPaymentMethod('card')">
+                    <div class="cart-logo">
+                        <!-- <span style="color: #0000ff;">Stecu</span><span>Pay</span><span style="color: #ffff00;">⚡</span> -->
+                        <img src="CroppedRemoved.LogoStecuPay.png" alt="StecuPay⚡" style="height: auto; width: 100%;">
+                    </div>
+                    <!-- <div style="font-size: 12px; color: #666;">a simple futuristic payment for stecu smart canteen</div> -->
+                    <div class="payment-method-text">card</div>
+                </div>
+                <div class="payment-option qr" onclick="selectPaymentMethod('qr')">
+                    <div class="cart-logo">
+                        <!-- <span style="color: #0000ff;">Stecu</span><span>Pay</span><span style="color: #ffff00;">⚡</span> -->
+                        <img src="CroppedRemoved.LogoStecuPay.png" alt="StecuPay⚡" style="height: auto; width: 100%;">
+                    </div>
+                    <!-- <div style="font-size: 12px; color: #666;">a simple futuristic payment for stecu smart canteen</div> -->
+                    <div class="payment-method-text">QR</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Detail (Card/QR) -->
+        <div class="screen payment-detail-screen" id="paymentDetail">
+            <button class="back-button" onclick="goToPaymentMethod()">‹</button>
+            <div class="payment-title">Choose a metode !!!</div>
+            <div class="payment-card">
+                <div class="cart-logo" style="margin-bottom: 40px;">
+                    <!-- <span style="color: #0000ff;">Stecu</span><span>Pay</span><span style="color: #ffff00;">⚡</span> -->
+                    <img src="CroppedRemoved.LogoStecuPay.png" alt="StecuPay⚡" style="height: auto; width: 80%;">
+                </div>
+                <!-- <div style="font-size: 12px; color: #666; margin-bottom: 40px;">a simple futuristic payment for stecu smart canteen</div> -->
+                
+                <!-- QR Code -->
+                <div id="qrCodeDisplay" style="display: none;">
+                    <i>tap StecuPay card on scanner</i>
+                    <input type="text" id="rfidInput" style="opacity: 0; height: 1px; width: 1px;" autofocus>
+                </div>
+                
+                <!-- RFID Input -->
+                <div class="rfid-input-group" id="rfidInputGroup" style="display: none;">
+                    <label class="rfid-label">Scan QR dari hp untuk input secara manual:</label>
+                    <input type="text" class="rfid-input" id="rfidInputManual" placeholder="Contoh: 1234567890">
+                </div>
+
+                <button class="done-btn" onclick="processPayment()">click here if done</button>
+            </div>
+            <div class="qr-text" id="useQrText" style="display: none;" onclick="switchToQR()">< use qr insteadly</div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div class="screen loading-screen" id="loading">
+            <div class="loading-text">Checking your payment</div>
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="screen success-screen" id="success">
+            <div class="success-text">successfully !</div>
+            <div class="thanks-text">thanks for shoping</div>
+        </div>
+
+        <!-- Failed Screen -->
+        <div class="screen failed-screen" id="failed">
+            <div class="failed-text">Transaction Failed ❌</div>
+            <div class="failed-reason" id="failedReason">Saldo tidak cukup</div>
+        </div>
+
+        <!-- Receipt
+        <div class="modal-overlay" id="receiptModal" style="display:none;">
+            <div class="modal-content" style="max-width:350px;">
+                <div class="modal-title">Struk StecuPay</div>
+                    <div id="receiptContent" style="font-family:Poppins; font-size:14px; line-height:1.5;">
+
+                    </div>
+                <button class="modal-btn modal-btn-primary" onclick="closeReceipt()">Tutup</button>
+            </div>
+        </div> -->
+
+    </div>
+
+    <script>
+    let cart = {};
+    let currentScreen = 'splash';
+    let discountAmount = 0;
+    let currentPaymentMethod = '';
+    let isProcessing = false;
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        currentScreen = screenId;
+    }
+
+    function goToSplash() {
+        showScreen('splash');
+    }
+
+    function goToProducts() {
+        showScreen('products');
+        updateCart();
+    }
+
+    function goToPaymentMethod() {
+        if (Object.keys(cart).length === 0) {
+            alert('Keranjang masih kosong!');
+            return;
+        }
+        showScreen('paymentMethod');
+    }
+
+    function selectPaymentMethod(method) {
+        currentPaymentMethod = method;
+        const qrCodeDisplay = document.getElementById('qrCodeDisplay');
+        const rfidInputGroup = document.getElementById('rfidInputGroup');
+        const useQrText = document.getElementById('useQrText');
+
+        if (method === 'card') {
+            qrCodeDisplay.style.display = 'block';
+            rfidInputGroup.style.display = 'none';
+            useQrText.style.display = 'block';
+        } else {
+            qrCodeDisplay.style.display = 'none';
+            rfidInputGroup.style.display = 'block';
+            useQrText.style.display = 'none';
+        }
+
+        showScreen('paymentDetail');
+
+        setTimeout(() => enableRFIDListener(), 500);
+    }
+
+    function switchToQR() {
+        selectPaymentMethod('qr');
+    }
+
+    function processPayment() {
+        const rfidInput = document.getElementById('rfidInput');
+        let rfidValue = rfidInput.value.trim();
+
+        if (!rfidValue) {
+            alert('Tempelkan kartu dulu!');
+            return;
+        }
+
+
+        if (rfidValue.length > 12) {
+            alert("Kode RFID tidak valid: " + rfidValue);
+            rfidInput.value = "";
+            return;
+        }
+
+        const totalText = document.getElementById('total').textContent.replace(/[^\d]/g, '');
+        const totalHarga = parseInt(totalText) || 0;
+
+    
+        showScreen('loading');
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "process_payment.php", true);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.onload = function() {
+            if (xhr.responseText.trim() === "OK") {
+                rfidInput.value = "";
+                cart = {};                  
+                discountAmount = 0;
+                updateCart();
+                showScreen('success');
+                setTimeout(() => showScreen('splash'), 3000);
+            } else {
+                const errorBox = document.createElement('div');
+                errorBox.style.position = 'fixed';
+                errorBox.style.top = '50%';
+                errorBox.style.left = '50%';
+                errorBox.style.transform = 'translate(-50%, -50%)';
+                errorBox.style.background = 'white';
+                errorBox.style.padding = '30px';
+                errorBox.style.borderRadius = '20px';
+                errorBox.style.boxShadow = '0 10px 40px rgba(0,0,0,0.3)';
+                errorBox.style.textAlign = 'center';
+                errorBox.innerHTML = xhr.responseText.replaceAll('<br>', '<br>');
+
+                document.body.appendChild(errorBox);
+
+                setTimeout(() => {
+                    errorBox.remove();
+                    showScreen('paymentDetail');
+                    const rfidInput = document.getElementById('rfidInput');
+                    rfidInput.value = "";
+                    setTimeout(() => enableRFIDListener(), 300); 
+                }, 3500);
+            }
+
+        };
+        xhr.onerror = function() {
+            alert("Terjadi kesalahan koneksi ke server.");
+            showScreen('paymentDetail');
+            rfidInput.value = "";
+        };
+        xhr.send("kode_rfid=" + encodeURIComponent(rfidValue) + "&total=" + totalHarga);
+    }
+
+    function addToCart(item, price) {
+        if (cart[item]) cart[item].quantity++;
+        else cart[item] = { price, quantity: 1 };
+        updateCart();
+    }
+
+    function removeFromCart(item) {
+        if (cart[item]) {
+            cart[item].quantity--;
+            if (cart[item].quantity === 0) delete cart[item];
+        }
+        updateCart();
+    }
+
+    function clearCart() {
+        cart = {};
+        updateCart();
+    }
+
+    function calculateSubtotal() {
+        let subtotal = 0;
+        for (let [item, data] of Object.entries(cart)) {
+            subtotal += data.price * data.quantity;
+        }
+        return subtotal;
+    }
+    
+    function openDiscountModal() {
+        const modal = document.getElementById('discountModal');
+        document.getElementById('discountInput').value = '';
+        modal.classList.add('active');
+    }
+    
+    function closeDiscountModal() {
+        const modal = document.getElementById('discountModal');
+        modal.classList.remove('active');
+    }
+
+    function applyDiscount() {
+        const input = document.getElementById('discountInput').value.trim();
+        const subtotal = calculateSubtotal();
+        
+        if (!input) {
+            alert('Masukkan nilai diskon dulu.');
+            return;
+        }
+
+        if (input.endsWith('%')) {
+            // persen
+            const percent = parseFloat(input.replace('%', ''));
+            if (isNaN(percent) || percent <= 0 || percent > 100) {
+                alert('Diskon persen tidak valid.');
+                return;
+            }
+            discountAmount = Math.round((subtotal * percent) / 100);
+        } else {
+            // nominal (Rp)
+            const nominal = parseInt(input.replace(/[^\d]/g, ''));
+            if (isNaN(nominal) || nominal < 0 || nominal > subtotal) {
+                alert('Nominal diskon tidak valid.');
+                return;
+            }
+            discountAmount = nominal;
+        }
+        
+        updateCart();
+        closeDiscountModal();
+    }
+    
+    function removeDiscount() {
+        discountAmount = 0;
+        updateCart();
+    }
+    
+    
+    function updateCart() {
+        const cartItemsEl = document.getElementById('cartItems');
+        const itemCountEl = document.getElementById('itemCount');
+        const subtotalEl = document.getElementById('subtotal');
+        const discountEl = document.getElementById('discount');
+        const discountRow = document.getElementById('discountRow');
+        const totalEl = document.getElementById('total');
+        
+        let html = '';
+        let totalItems = 0;
+        let subtotal = calculateSubtotal();
+        
+        for (let [item, data] of Object.entries(cart)) {
+            totalItems += data.quantity;
+            html += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <span>${data.quantity}x</span>
+                        <span>${item}</span>
+                        </div>
+                    <button class="remove-btn" onclick="removeFromCart('${item}')">X</button>
+                </div>
+            `;
+        }
+        
+        const total = subtotal - discountAmount;
+        
+        cartItemsEl.innerHTML = html || '<div style="text-align: center; color: #999; padding: 40px;">Keranjang kosong</div>';
+        itemCountEl.textContent = `${totalItems} items`;
+        subtotalEl.textContent = `Subtotal: Rp. ${subtotal.toLocaleString('id-ID')}`;
+        
+        if (discountAmount > 0) {
+            discountRow.style.display = 'flex';
+            discountEl.textContent = `Diskon: -Rp. ${discountAmount.toLocaleString('id-ID')}`;
+        } else {
+            discountRow.style.display = 'none';
+        }
+        
+        totalEl.textContent = `Rp. ${total.toLocaleString('id-ID')}`;
+    }
+    
+    
+    // function showReceipt() {
+    //     const receiptModal = document.getElementById('receiptModal');
+    //     const receiptContent = document.getElementById('receiptContent');
+    //     let html = `<strong>Nama Siswa:</strong> -<br>`;
+    //     html += `<strong>Tanggal:</strong> ${new Date().toLocaleString()}<br><hr>`;
+    //     let subtotal = 0;
+    //     for (let [item, data] of Object.entries(cart)) {
+    //     html += `${data.quantity}x ${item} - Rp ${data.price.toLocaleString('id-ID')}<br>`;
+    //     subtotal += data.price * data.quantity;
+    //     }
+    //     html += `<hr>`;
+    //     if(discountAmount > 0) {
+    //     html += `Diskon: -Rp ${discountAmount.toLocaleString('id-ID')}<br>`;
+    //     }
+    //     const total = subtotal - discountAmount;
+    //     html += `<strong>Total: Rp ${total.toLocaleString('id-ID')}</strong>`;
+    //     receiptContent.innerHTML = html;
+    //     receiptModal.style.display = 'flex';
+    // }
+
+    // function closeReceipt() {
+    //     document.getElementById('receiptModal').style.display = 'none';
+    // }
+
+    // function processPaymentWithReceipt() {
+    //     processPayment();
+    //     setTimeout(() => {
+    //     showReceipt();
+    //     }, 1000);
+    // }
+    
+    
+    function enableRFIDListener() {
+        const rfidInput = document.getElementById('rfidInput');
+        if (!rfidInput) return;
+
+        rfidInput.value = "";
+        rfidInput.focus();
+        rfidInput.oninput = null;
+
+        rfidInput.addEventListener('input', function() {
+            const val = rfidInput.value.trim();
+            if (currentPaymentMethod === 'card' && !isProcessing && val.length >= 8 && val.length <= 12) {
+                isProcessing = true;
+                setTimeout(() => {
+                    processPayment();
+                    isProcessing = false;
+                }, 200);
+            }
+        });
+    }
+
+    document.getElementById('splash').addEventListener('click', () => {
+        if (currentScreen === 'splash') goToProducts();
+    });
+
+    updateCart();
+    </script>
+
+</body>
+</html>
